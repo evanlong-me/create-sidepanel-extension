@@ -7,10 +7,17 @@
     "create-sidepanel-extension": "bin/cli.js"
   },
   "files": [
-    "bin"
+    "bin",
+    "lib"
   ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "compile:wxt": "pnpm --filter sidepanel-extension-wxt-template compile",
+    "build:wxt": "pnpm --filter sidepanel-extension-wxt-template build",
+    "build:wxt:firefox": "pnpm --filter sidepanel-extension-wxt-template build:firefox"
+  },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "keywords": [
     "browser-extension",

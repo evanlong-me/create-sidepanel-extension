@@ -1,105 +1,124 @@
 #!/usr/bin/env node
-import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
-import path from 'node:path'
 import { stdin, stdout } from 'node:process'
 import { createInterface } from 'node:readline/promises'
-import { downloadTemplate } from 'giget'
+import { CLIError, detectPackageManager, parseArgs } from '../lib/args.js'
+import { DEFAULT_REPO, FRAMEWORKS, resolveFramework } from '../lib/frameworks.js'
+import { scaffoldProject } from '../lib/scaffold.js'
 
 // Env override exists so forks can point the CLI at their own repo.
-const REPO =
-  process.env.CREATE_SIDEPANEL_EXTENSION_REPO ||
-  'gh:evanlong-me/create-sidepanel-extension'
+const REPO = process.env.CREATE_SIDEPANEL_EXTENSION_REPO || DEFAULT_REPO
 
-const FRAMEWORKS = [
-  { id: 'wxt', label: 'WXT', hint: 'Vite-based, multi-browser' },
-  { id: 'plasmo', label: 'Plasmo', hint: 'React-first, batteries included' }
-]
-
-const toPackageName = (name) =>
-  name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^[._-]+/, '')
-    .replace(/-+/g, '-')
-
-function parseArgs(argv) {
-  let name, framework
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]
-    if (arg === '-f' || arg === '--framework') framework = argv[++i]
-    else if (arg.startsWith('--framework=')) framework = arg.slice('--framework='.length)
-    else if (!arg.startsWith('-') && !name) name = arg
-  }
-  return { name, framework }
+async function readCliVersion() {
+  const pkgUrl = new URL('../package.json', import.meta.url)
+  const pkg = JSON.parse(await fs.readFile(pkgUrl, 'utf8'))
+  return pkg.version
 }
 
-async function main() {
-  const argv = process.argv.slice(2)
-  if (argv.includes('-h') || argv.includes('--help')) {
-    console.log(`Usage: create-sidepanel-extension [name] [--framework <wxt|plasmo>]
+function printHelp() {
+  console.log(`Usage: create-sidepanel-extension [name] [options]
 
-Scaffold a browser sidepanel extension with Tailwind CSS + shadcn/ui.
+Scaffold a browser sidepanel extension with Tailwind CSS 4 + shadcn/ui.
+
+Arguments:
+  name              Project directory name (use "." for current directory)
 
 Options:
   -f, --framework   Extension framework: ${FRAMEWORKS.map((f) => f.id).join(', ')}
+  -t, --template    Alias for --framework
+      --ref         Git ref (branch, tag, or commit) to download from
+      --force       Overwrite files if target directory is not empty
+  -v, --version     Show CLI version
   -h, --help        Show this help`)
+}
+
+async function promptMissing({ name, framework }) {
+  if (name && framework) {
+    return { name, framework }
+  }
+
+  const rl = createInterface({ input: stdin, output: stdout })
+  const controller = new AbortController()
+  const onSigint = () => {
+    controller.abort()
+    rl.close()
+  }
+  rl.on('SIGINT', onSigint)
+
+  try {
+    if (!name) {
+      name = (await rl.question('Project name: ', { signal: controller.signal })).trim()
+    }
+
+    if (!framework) {
+      console.log('Framework:')
+      FRAMEWORKS.forEach((f, i) => console.log(`  ${i + 1}) ${f.label} — ${f.hint}`))
+      const answer = await rl.question(`Choose [1-${FRAMEWORKS.length}] (default 1): `, {
+        signal: controller.signal
+      })
+      const resolved = resolveFramework(answer, { fallbackToDefault: true })
+      framework = resolved ? resolved.id : answer.trim()
+    }
+
+    return { name, framework }
+  } finally {
+    rl.off('SIGINT', onSigint)
+    rl.close()
+  }
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2))
+
+  if (args.help) {
+    printHelp()
     return
   }
 
-  let { name, framework } = parseArgs(argv)
-  const rl = createInterface({ input: stdin, output: stdout })
-
-  if (!name) name = (await rl.question('Project name: ')).trim()
-
-  if (!framework) {
-    console.log('Framework:')
-    FRAMEWORKS.forEach((f, i) => console.log(`  ${i + 1}) ${f.label} — ${f.hint}`))
-    const answer = (await rl.question(`Choose [1-${FRAMEWORKS.length}] (default 1): `)).trim()
-    framework = FRAMEWORKS[Number(answer) - 1]?.id ?? answer
-  }
-  rl.close()
-
-  const pkgName = toPackageName(name)
-  if (!pkgName) {
-    console.error('✖ Project name is required (letters, numbers, "-", "_", ".").')
-    process.exit(1)
+  if (args.version) {
+    console.log(await readCliVersion())
+    return
   }
 
-  const tpl = FRAMEWORKS.find((f) => f.id === framework.trim().toLowerCase())
+  const { name, framework } = await promptMissing({
+    name: args.name,
+    framework: args.framework
+  })
+
+  const tpl = resolveFramework(framework)
   if (!tpl) {
-    console.error(
-      `✖ Unknown framework "${framework}". Available: ${FRAMEWORKS.map((f) => f.id).join(', ')}`
+    throw new CLIError(
+      `Unknown framework "${framework}". Available: ${FRAMEWORKS.map((f) => f.id).join(', ')}`
     )
-    process.exit(1)
-  }
-
-  const dir = path.resolve(process.cwd(), pkgName)
-  if (existsSync(dir) && (await fs.readdir(dir)).length > 0) {
-    console.error(`✖ Directory "${pkgName}" already exists and is not empty.`)
-    process.exit(1)
   }
 
   console.log(`▸ Downloading ${tpl.label} template...`)
-  await downloadTemplate(`${REPO}/templates/${tpl.id}`, { dir })
+  const result = await scaffoldProject({
+    target: name,
+    framework: tpl.id,
+    ref: args.ref,
+    force: args.force,
+    repo: REPO
+  })
 
-  const pkgPath = path.join(dir, 'package.json')
-  const pkg = JSON.parse(await fs.readFile(pkgPath, 'utf8'))
-  pkg.name = pkgName
-  await fs.writeFile(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
+  const pm = detectPackageManager()
+  const nextSteps = result.inPlace
+    ? `  ${pm.install}\n  ${pm.dev}`
+    : `  cd ${result.pkgName}\n  ${pm.install}\n  ${pm.dev}`
 
-  console.log(`✔ Created ${pkgName} (${tpl.label} + Tailwind CSS + shadcn/ui) at ${dir}
+  console.log(`✔ Created ${result.pkgName} (${tpl.label} + Tailwind CSS 4 + shadcn/ui) at ${result.dir}
 
 Next steps:
-  cd ${pkgName}
-  pnpm install
-  pnpm dev
+${nextSteps}
 
-Then load the generated extension in chrome://extensions (Developer mode → Load unpacked).`)
+Then load ${tpl.outputDir} in chrome://extensions (Developer mode → Load unpacked).`)
 }
 
 main().catch((err) => {
+  if (err?.name === 'AbortError') {
+    console.error('\n✖ Cancelled.')
+    process.exit(130)
+  }
   console.error(`✖ ${err.message}`)
   process.exit(1)
 })

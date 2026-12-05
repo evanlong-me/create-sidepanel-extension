@@ -1,66 +1,68 @@
+import { useCallback } from 'react'
 import { useStorage } from '@plasmohq/storage/hook'
-
-type Theme = 'system' | 'light' | 'dark'
-
-interface AppearanceSettings {
-  theme: Theme
-}
-
-interface SystemSettings {
-  notifications: boolean
-  syncInterval: number
-}
-
-interface UISettings {
-  activeTab: string
-}
-
-const defaultAppearance: AppearanceSettings = {
-  theme: 'system'
-}
-
-const defaultSystem: SystemSettings = {
-  notifications: true,
-  syncInterval: 15
-}
-
-const defaultUI: UISettings = {
-  activeTab: 'home'
-}
+import {
+  DEFAULT_APPEARANCE,
+  DEFAULT_SYSTEM,
+  DEFAULT_UI,
+  SETTINGS_KEYS,
+  settingsStorage,
+  type AppearanceSettings,
+  type SystemSettings,
+  type UISettings
+} from '~/lib/settings'
 
 export function useSettings() {
-  const [appearance, setAppearance, appearanceStore] =
-    useStorage<AppearanceSettings>('appearanceSettings', defaultAppearance)
-  const [system, setSystem, systemStore] = useStorage<SystemSettings>(
-    'systemSettings',
-    defaultSystem
+  const [appearance, setAppearance, appearanceStore] = useStorage<AppearanceSettings>(
+    { key: SETTINGS_KEYS.appearance, instance: settingsStorage },
+    DEFAULT_APPEARANCE
   )
-  const [ui, setUI, uiStore] = useStorage<UISettings>('uiSettings', defaultUI)
+  const [system, setSystem, systemStore] = useStorage<SystemSettings>(
+    { key: SETTINGS_KEYS.system, instance: settingsStorage },
+    DEFAULT_SYSTEM
+  )
+  const [ui, setUI, uiStore] = useStorage<UISettings>(
+    { key: SETTINGS_KEYS.ui, instance: settingsStorage },
+    DEFAULT_UI
+  )
 
   const loading =
     appearanceStore.isLoading || systemStore.isLoading || uiStore.isLoading
 
-  // Update appearance settings
-  const updateAppearance = (updates: Partial<AppearanceSettings>) => {
-    setAppearance({ ...appearance, ...updates })
-  }
+  const updateAppearance = useCallback(
+    (updates: Partial<AppearanceSettings>) => {
+      void setAppearance((prev) => ({
+        ...(prev ?? DEFAULT_APPEARANCE),
+        ...updates
+      }))
+    },
+    [setAppearance]
+  )
 
-  // Update system settings
-  const updateSystem = (updates: Partial<SystemSettings>) => {
-    setSystem({ ...system, ...updates })
-  }
+  const updateSystem = useCallback(
+    (updates: Partial<SystemSettings>) => {
+      void setSystem((prev) => ({
+        ...(prev ?? DEFAULT_SYSTEM),
+        ...updates
+      }))
+    },
+    [setSystem]
+  )
 
-  // Update UI settings
-  const updateUI = (updates: Partial<UISettings>) => {
-    setUI({ ...ui, ...updates })
-  }
+  const updateUI = useCallback(
+    (updates: Partial<UISettings>) => {
+      void setUI((prev) => ({
+        ...(prev ?? DEFAULT_UI),
+        ...updates
+      }))
+    },
+    [setUI]
+  )
 
-  // Reset all settings (values fall back to the defaults above)
-  const resetSettings = () => {
+  const resetSettings = useCallback(() => {
     appearanceStore.remove()
     systemStore.remove()
     uiStore.remove()
-  }
+  }, [appearanceStore, systemStore, uiStore])
 
   return {
     appearance,

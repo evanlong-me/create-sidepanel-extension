@@ -1,73 +1,61 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import type { Theme } from '@/lib/settings'
 
-type Theme = 'system' | 'light' | 'dark'
+export type ResolvedTheme = 'light' | 'dark'
 
 interface UseThemeProps {
   theme: Theme
   onThemeChange?: (theme: Theme) => void
 }
 
+function getSystemTheme(): ResolvedTheme {
+  if (typeof window === 'undefined' || !window.matchMedia) {
+    return 'light'
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+function resolveTheme(theme: Theme): ResolvedTheme {
+  return theme === 'system' ? getSystemTheme() : theme
+}
+
+function applyDocumentTheme(resolved: ResolvedTheme) {
+  if (typeof document === 'undefined') return
+  document.documentElement.classList.toggle('dark', resolved === 'dark')
+  document.documentElement.style.colorScheme = resolved
+}
+
 export function useTheme({ theme, onThemeChange }: UseThemeProps) {
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light')
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(theme))
 
-  // Get system theme
-  const getSystemTheme = (): 'light' | 'dark' => {
-    if (typeof window === 'undefined' || !window.matchMedia) {
-      return 'light'
-    }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  }
-
-  // Update document theme
-  const updateDocumentTheme = (isDark: boolean) => {
-    if (isDark) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
-  }
-
-  // Resolve current theme to apply
-  const resolveTheme = (currentTheme: Theme): 'light' | 'dark' => {
-    if (currentTheme === 'system') {
-      return getSystemTheme()
-    }
-    return currentTheme
-  }
-
-  // Listen for theme changes and update document
   useEffect(() => {
-    const resolved = resolveTheme(theme)
-    setResolvedTheme(resolved)
-    updateDocumentTheme(resolved === 'dark')
-  }, [theme])
+    const apply = () => {
+      const resolved = resolveTheme(theme)
+      setResolvedTheme(resolved)
+      applyDocumentTheme(resolved)
+    }
 
-  // Listen for system theme changes (only when theme is set to system)
-  useEffect(() => {
-    if (theme !== 'system') return
+    apply()
+
+    if (theme !== 'system' || typeof window === 'undefined' || !window.matchMedia) {
+      return
+    }
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    
-    const handleSystemThemeChange = () => {
-      const systemTheme = getSystemTheme()
-      setResolvedTheme(systemTheme)
-      updateDocumentTheme(systemTheme === 'dark')
-    }
-
-    // Execute immediately
-    handleSystemThemeChange()
-
-    mediaQuery.addEventListener('change', handleSystemThemeChange)
-    return () => mediaQuery.removeEventListener('change', handleSystemThemeChange)
+    mediaQuery.addEventListener('change', apply)
+    return () => mediaQuery.removeEventListener('change', apply)
   }, [theme])
 
-  const setTheme = (newTheme: Theme) => {
-    onThemeChange?.(newTheme)
-  }
+  const setTheme = useCallback(
+    (newTheme: Theme) => {
+      onThemeChange?.(newTheme)
+    },
+    [onThemeChange]
+  )
 
   return {
     theme,
     resolvedTheme,
     setTheme
   }
-} 
+}

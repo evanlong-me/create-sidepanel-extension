@@ -10,6 +10,7 @@
     "./**/*.tsx"
   ],
   "compilerOptions": {
+    "strict": true,
     "moduleResolution": "bundler",
     "types": [
       "node",

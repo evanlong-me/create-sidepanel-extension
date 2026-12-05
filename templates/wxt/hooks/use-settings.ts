@@ -1,124 +1,99 @@
-import { storage } from '#imports'
-import { useEffect, useState } from 'react'
-
-type Theme = 'system' | 'light' | 'dark'
-
-interface AppearanceSettings {
-  theme: Theme
-}
-
-interface SystemSettings {
-  notifications: boolean
-  syncInterval: number
-}
-
-interface UISettings {
-  activeTab: string
-}
-
-// Define storage items
-const appearanceSettings = storage.defineItem<AppearanceSettings>('local:appearanceSettings', {
-  fallback: {
-    theme: 'system'
-  }
-})
-
-const systemSettings = storage.defineItem<SystemSettings>('local:systemSettings', {
-  fallback: {
-    notifications: true,
-    syncInterval: 15
-  }
-})
-
-const uiSettings = storage.defineItem<UISettings>('local:uiSettings', {
-  fallback: {
-    activeTab: 'home'
-  }
-})
+import { useCallback, useEffect, useState } from 'react'
+import {
+  DEFAULT_APPEARANCE,
+  DEFAULT_SYSTEM,
+  DEFAULT_UI,
+  settingsStorage,
+  type AppearanceSettings,
+  type SystemSettings,
+  type UISettings
+} from '@/lib/settings'
 
 export function useSettings() {
-  const [appearance, setAppearance] = useState<AppearanceSettings>({ theme: 'system' })
-  const [system, setSystem] = useState<SystemSettings>({ notifications: true, syncInterval: 15 })
-  const [ui, setUI] = useState<UISettings>({ activeTab: 'home' })
+  const [appearance, setAppearance] = useState<AppearanceSettings>(DEFAULT_APPEARANCE)
+  const [system, setSystem] = useState<SystemSettings>(DEFAULT_SYSTEM)
+  const [ui, setUI] = useState<UISettings>(DEFAULT_UI)
   const [loading, setLoading] = useState(true)
 
-  // Load settings
   useEffect(() => {
+    let cancelled = false
+
     const loadSettings = async () => {
       try {
-        const [appearanceData, systemData, uiData] = await Promise.all([
-          appearanceSettings.getValue(),
-          systemSettings.getValue(),
-          uiSettings.getValue()
-        ])
-        
-        setAppearance(appearanceData)
-        setSystem(systemData)
-        setUI(uiData)
+        const data = await settingsStorage.getAll()
+        if (cancelled) return
+        setAppearance(data.appearance)
+        setSystem(data.system)
+        setUI(data.ui)
       } catch (error) {
         console.error('Failed to load settings:', error)
       } finally {
-        setLoading(false)
+        if (!cancelled) {
+          setLoading(false)
+        }
       }
     }
 
-    loadSettings()
+    void loadSettings()
+
+    const unwatchAppearance = settingsStorage.appearance.watch((value) => {
+      setAppearance(value ?? DEFAULT_APPEARANCE)
+    })
+    const unwatchSystem = settingsStorage.system.watch((value) => {
+      setSystem(value ?? DEFAULT_SYSTEM)
+    })
+    const unwatchUI = settingsStorage.ui.watch((value) => {
+      setUI(value ?? DEFAULT_UI)
+    })
+
+    return () => {
+      cancelled = true
+      unwatchAppearance()
+      unwatchSystem()
+      unwatchUI()
+    }
   }, [])
 
-  // Update appearance settings
-  const updateAppearance = async (updates: Partial<AppearanceSettings>) => {
-    const newSettings = { ...appearance, ...updates }
-    setAppearance(newSettings)
-    try {
-      await appearanceSettings.setValue(newSettings)
-    } catch (error) {
-      console.error('Failed to save appearance settings:', error)
-    }
-  }
+  const updateAppearance = useCallback((updates: Partial<AppearanceSettings>) => {
+    setAppearance((prev) => {
+      const next = { ...prev, ...updates }
+      void settingsStorage.appearance.setValue(next).catch((error) => {
+        console.error('Failed to save appearance settings:', error)
+      })
+      return next
+    })
+  }, [])
 
-  // Update system settings
-  const updateSystem = async (updates: Partial<SystemSettings>) => {
-    const newSettings = { ...system, ...updates }
-    setSystem(newSettings)
-    try {
-      await systemSettings.setValue(newSettings)
-    } catch (error) {
-      console.error('Failed to save system settings:', error)
-    }
-  }
+  const updateSystem = useCallback((updates: Partial<SystemSettings>) => {
+    setSystem((prev) => {
+      const next = { ...prev, ...updates }
+      void settingsStorage.system.setValue(next).catch((error) => {
+        console.error('Failed to save system settings:', error)
+      })
+      return next
+    })
+  }, [])
 
-  // Update UI settings
-  const updateUI = async (updates: Partial<UISettings>) => {
-    const newSettings = { ...ui, ...updates }
-    setUI(newSettings)
-    try {
-      await uiSettings.setValue(newSettings)
-    } catch (error) {
-      console.error('Failed to save UI settings:', error)
-    }
-  }
+  const updateUI = useCallback((updates: Partial<UISettings>) => {
+    setUI((prev) => {
+      const next = { ...prev, ...updates }
+      void settingsStorage.ui.setValue(next).catch((error) => {
+        console.error('Failed to save UI settings:', error)
+      })
+      return next
+    })
+  }, [])
 
-  // Reset all settings
-  const resetSettings = async () => {
+  const resetSettings = useCallback(async () => {
     try {
-      await Promise.all([
-        appearanceSettings.removeValue(),
-        systemSettings.removeValue(),
-        uiSettings.removeValue()
-      ])
-      
-      // Reset to default values
-      const defaultAppearance = { theme: 'system' as Theme }
-      const defaultSystem = { notifications: true, syncInterval: 15 }
-      const defaultUI = { activeTab: 'home' }
-      
-      setAppearance(defaultAppearance)
-      setSystem(defaultSystem)
-      setUI(defaultUI)
+      await settingsStorage.resetAll()
+      setAppearance(DEFAULT_APPEARANCE)
+      setSystem(DEFAULT_SYSTEM)
+      setUI(DEFAULT_UI)
     } catch (error) {
       console.error('Failed to reset settings:', error)
     }
-  }
+  }, [])
 
   return {
     appearance,
@@ -130,4 +105,4 @@ export function useSettings() {
     updateUI,
     resetSettings
   }
-} 
+}

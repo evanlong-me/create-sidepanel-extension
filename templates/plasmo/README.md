@@ -8,7 +8,7 @@ A modern browser extension template with sidepanel support, built with Plasmo + 
 - ⚡ **Plasmo Framework** - Batteries-included browser extension framework
 - ⚛️ **React** - Modern UI framework with TypeScript support
 - 🎨 **Tailwind CSS 4** - Latest utility-first CSS framework (via `@tailwindcss/postcss`)
-- 🛠️ **shadcn/ui Ready** - Pre-configured for beautiful, accessible React components
+- 🛠️ **shadcn/ui Ready** - Pre-configured for beautiful, accessible React components (`base-nova` on `@base-ui/react`)
 - 🌙 **Theme Management** - System/Light/Dark theme support
 - 💾 **Local Storage** - Persistent settings with `@plasmohq/storage` (`useStorage` hook)
 - ⚙️ **Runtime Configuration** - Build-time config via `PLASMO_PUBLIC_*` env vars
@@ -108,7 +108,7 @@ are picked up automatically and written into the generated manifest.
 
 ## Adding shadcn/ui Components
 
-This template is pre-configured for shadcn/ui. To add components:
+This template is pre-configured for shadcn/ui (`base-nova` style backed by `@base-ui/react`). To add components:
 
 ```bash
 # Example: Add a button component

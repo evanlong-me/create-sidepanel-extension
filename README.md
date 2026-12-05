@@ -47,7 +47,7 @@ Load the generated extension in `chrome://extensions` (Developer mode → Load u
 | [WXT](https://wxt.dev) | [`templates/wxt`](templates/wxt) | Vite-based, multi-browser (Chrome/Firefox/Edge/Safari) |
 | [Plasmo](https://www.plasmo.com) | [`templates/plasmo`](templates/plasmo) | React-first, batteries included |
 
-Every template ships the same product: a sidepanel that opens when you click the toolbar icon, shadcn/ui components on Tailwind CSS 4, system/light/dark theme support, persisted settings, and full TypeScript.
+Every template ships the same product: a sidepanel that opens when you click the toolbar icon, shadcn/ui components (`base-nova` on `@base-ui/react` + Tailwind CSS 4), system/light/dark theme support, persisted settings, and full TypeScript.
 
 ## Demo
 

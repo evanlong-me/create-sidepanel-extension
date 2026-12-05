@@ -13,12 +13,12 @@
     "compile": "tsc --noEmit"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@plasmohq/storage": "^1.15.0",
     "@tailwindcss/postcss": "^4.3.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.88.0",
-    "radix-ui": "^1.8.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
@@ -32,7 +32,11 @@
     "@types/react-dom": "^19.3.0",
     "plasmo": "^0.90.5",
     "postcss": "^8.5.34",
+    "shadcn": "^4.24.1",
     "typescript": "^7.0.2"
+  },
+  "@parcel/resolver-default": {
+    "packageExports": true
   },
   "manifest": {
     "permissions": [

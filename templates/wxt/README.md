@@ -8,7 +8,7 @@ A modern browser extension template with sidepanel support, built with WXT + Tai
 - ⚡ **WXT Framework** - Next-generation Web Extension development framework
 - ⚛️ **React** - Modern UI framework with TypeScript support
 - 🎨 **Tailwind CSS 4** - Latest utility-first CSS framework
-- 🛠️ **shadcn/ui Ready** - Pre-configured for beautiful, accessible React components
+- 🛠️ **shadcn/ui Ready** - Pre-configured for beautiful, accessible React components (`base-nova` on `@base-ui/react`)
 - 🌙 **Theme Management** - System/Light/Dark theme support
 - 💾 **Local Storage** - Persistent data storage with WXT Storage API
 - ⚙️ **Runtime Configuration** - Built-in runtime config system with type safety (`WXT_*` env vars)
@@ -111,7 +111,7 @@ sidepanel-extension-wxt-template/
 
 ## Adding shadcn/ui Components
 
-This template is pre-configured for shadcn/ui. To add components:
+This template is pre-configured for shadcn/ui (`base-nova` style backed by `@base-ui/react`). To add components:
 
 ```bash
 # Example: Add a button component

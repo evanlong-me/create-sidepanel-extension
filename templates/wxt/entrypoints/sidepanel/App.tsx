@@ -10,7 +10,7 @@ import type { TabId } from '@/lib/settings'
 import { House, Settings, User } from 'lucide-react'
 
 const TAB_TRIGGER_CLASS =
-  'data-[state=active]:after:bg-primary relative rounded-none py-2 px-4 flex items-center gap-2 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none flex-1'
+  'relative rounded-none py-2.5 px-4 flex-1 group-data-horizontal/tabs:after:bottom-0 data-active:after:bg-primary'
 
 function App() {
   const config = useAppConfig()
@@ -57,7 +57,7 @@ function App() {
           onValueChange={(value) => updateUI({ activeTab: value as TabId })}
           className="h-full flex flex-col gap-0"
         >
-          <TabsList className="h-auto rounded-none border-b bg-transparent p-0 w-full">
+          <TabsList variant="line" className="h-auto w-full rounded-none border-b p-0">
             <TabsTrigger value="home" className={TAB_TRIGGER_CLASS}>
               <House className="h-4 w-4" />
               Home

@@ -1,6 +1,6 @@
 # create-sidepanel-extension
 
-Scaffold a browser sidepanel extension with Tailwind CSS 4 + shadcn/ui — pick the framework you like.
+Scaffold a browser sidepanel extension with [WXT](https://wxt.dev) + Tailwind CSS 4 + shadcn/ui (`base-nova` on `@base-ui/react`).
 
 ## Usage
 
@@ -12,18 +12,14 @@ npx create-sidepanel-extension@latest my-extension
 pnpm create sidepanel-extension my-extension
 ```
 
-The CLI asks which framework to use, or you can pass options directly:
-
-```bash
-pnpm create sidepanel-extension my-extension --framework plasmo
-```
+Running the command scaffolds the WXT template directly.
 
 ### CLI Options
 
 | Option | Description |
 | --- | --- |
 | `[name]` | Target directory name (use `.` for the current directory) |
-| `-f, --framework <id>` | Extension framework: `wxt` or `plasmo` |
+| `-f, --framework <id>` | Extension framework (`wxt`) |
 | `-t, --template <id>` | Alias for `--framework` |
 | `--ref <ref>` | Git ref (branch, tag, or commit) to download from |
 | `--force` | Overwrite files if the target directory is not empty |
@@ -38,16 +34,16 @@ pnpm install
 pnpm dev
 ```
 
-Load the generated extension in `chrome://extensions` (Developer mode → Load unpacked).
+Load the generated extension in `chrome://extensions` (Developer mode → Load unpacked) from `.output/chrome-mv3`.
 
-## Frameworks
+## What's included
 
-| Framework | Template | Notes |
-| --- | --- | --- |
-| [WXT](https://wxt.dev) | [`templates/wxt`](templates/wxt) | Vite-based, multi-browser (Chrome/Firefox/Edge/Safari) |
-| [Plasmo](https://www.plasmo.com) | [`templates/plasmo`](templates/plasmo) | React-first, batteries included |
+The [`templates/wxt`](templates/wxt) template ships:
 
-Every template ships the same product: a sidepanel that opens when you click the toolbar icon, shadcn/ui components (`base-nova` on `@base-ui/react` + Tailwind CSS 4), system/light/dark theme support, persisted settings, and full TypeScript.
+- Sidepanel UI that opens when you click the toolbar icon (Chrome/Edge `sidePanel` + Firefox `sidebarAction`)
+- shadcn/ui components (`base-nova` on `@base-ui/react` + Tailwind CSS 4)
+- System / light / dark theme support with persisted settings via WXT Storage API
+- Full TypeScript support and multi-browser targets (`chrome`, `firefox`, `edge`, `safari`)
 
 ## Demo
 
@@ -62,11 +58,10 @@ Every template ships the same product: a sidepanel that opens when you click the
 ├── test/             # Node test suite (node --test)
 ├── docs/             # Documentation assets (demo.gif)
 └── templates/
-    ├── wxt/          # WXT + shadcn/ui template
-    └── plasmo/       # Plasmo + shadcn/ui template
+    └── wxt/          # WXT + Base UI shadcn/ui template
 ```
 
-Templates are downloaded from GitHub at scaffold time (via [giget](https://github.com/unjs/giget)), so the npm package stays tiny and freshly scaffolded projects always match `main`.
+The template is downloaded from GitHub at scaffold time (via [giget](https://github.com/unjs/giget)), so the npm package stays tiny and freshly scaffolded projects always match `main`.
 
 ## Developing this repo
 
@@ -76,9 +71,6 @@ pnpm test                     # runs CLI unit & integration tests
 pnpm compile:wxt              # type-checks the WXT template
 pnpm build:wxt                # builds the WXT template (Chrome)
 pnpm build:wxt:firefox        # builds the WXT template (Firefox)
-
-cd templates/plasmo
-pnpm install && pnpm compile && pnpm build   # the Plasmo template is standalone
 ```
 
 Dependency updates (including the whole UI stack and GitHub Actions) are handled by Dependabot — see `.github/dependabot.yml`.

@@ -18,7 +18,7 @@ async function readCliVersion() {
 function printHelp() {
   console.log(`Usage: create-sidepanel-extension [name] [options]
 
-Scaffold a browser sidepanel extension with Tailwind CSS 4 + shadcn/ui.
+Scaffold a browser sidepanel extension with WXT + Tailwind CSS 4 + shadcn/ui.
 
 Arguments:
   name              Project directory name (use "." for current directory)
@@ -33,6 +33,10 @@ Options:
 }
 
 async function promptMissing({ name, framework }) {
+  if (!framework && FRAMEWORKS.length === 1) {
+    framework = FRAMEWORKS[0].id
+  }
+
   if (name && framework) {
     return { name, framework }
   }

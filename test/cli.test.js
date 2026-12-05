@@ -41,10 +41,10 @@ test('parseArgs parses positional name and flags', () => {
   })
 
   assert.deepEqual(
-    parseArgs(['.', '-f', 'plasmo', '--ref', 'main', '--force']),
+    parseArgs(['.', '-f', 'wxt', '--ref', 'main', '--force']),
     {
       name: '.',
-      framework: 'plasmo',
+      framework: 'wxt',
       ref: 'main',
       force: true,
       help: false,
@@ -53,20 +53,20 @@ test('parseArgs parses positional name and flags', () => {
   )
 
   assert.deepEqual(
-    parseArgs(['demo', '--framework=wxt', '--ref=v0.2.0', '-h', '-v']),
+    parseArgs(['demo', '--framework=wxt', '--ref=v0.4.0', '-h', '-v']),
     {
       name: 'demo',
       framework: 'wxt',
-      ref: 'v0.2.0',
+      ref: 'v0.4.0',
       force: false,
       help: true,
       version: true
     }
   )
 
-  assert.deepEqual(parseArgs(['demo', '-t', 'plasmo']), {
+  assert.deepEqual(parseArgs(['demo', '-t', 'wxt']), {
     name: 'demo',
-    framework: 'plasmo',
+    framework: 'wxt',
     ref: undefined,
     force: false,
     help: false,
@@ -96,11 +96,10 @@ test('resolveFramework resolves indices, names, and empty default fallback', () 
   assert.equal(resolveFramework('   ', { fallbackToDefault: true })?.id, 'wxt')
   assert.equal(resolveFramework('', { fallbackToDefault: false }), undefined)
   assert.equal(resolveFramework('1')?.id, FRAMEWORKS[0].id)
-  assert.equal(resolveFramework('2')?.id, FRAMEWORKS[1].id)
   assert.equal(resolveFramework('WXT')?.id, 'wxt')
-  assert.equal(resolveFramework('Plasmo')?.id, 'plasmo')
+  assert.equal(resolveFramework('wxt')?.id, 'wxt')
+  assert.equal(resolveFramework('2'), undefined)
   assert.equal(resolveFramework('0'), undefined)
-  assert.equal(resolveFramework('99'), undefined)
   assert.equal(resolveFramework('svelte'), undefined)
 })
 
@@ -144,7 +143,7 @@ test('resolveTarget supports named directories and "." in-place targets', () => 
   assert.equal(inPlace.dir, path.resolve('/tmp/work/cool-panel'))
 })
 
-test('scaffoldProject rewrites WXT package.json and index.html title and supports ref', async (t) => {
+test('scaffoldProject defaults to WXT, rewrites package.json and index.html title, and supports ref', async (t) => {
   const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'cse-test-wxt-'))
   t.after(() => fs.rm(tmpRoot, { recursive: true, force: true }))
 
@@ -164,13 +163,13 @@ test('scaffoldProject rewrites WXT package.json and index.html title and support
 
   const result = await scaffoldProject({
     target: 'my-cool-panel',
-    framework: 'wxt',
-    ref: 'v0.2.0',
+    ref: 'v0.4.0',
     cwd: tmpRoot,
     downloader: mockDownloader
   })
 
-  assert.equal(receivedSource, 'gh:evanlong-me/create-sidepanel-extension/templates/wxt#v0.2.0')
+  assert.equal(receivedSource, 'gh:evanlong-me/create-sidepanel-extension/templates/wxt#v0.4.0')
+  assert.equal(result.framework.id, 'wxt')
   assert.equal(result.pkgName, 'my-cool-panel')
 
   const pkg = JSON.parse(await fs.readFile(path.join(result.dir, 'package.json'), 'utf8'))
@@ -180,8 +179,8 @@ test('scaffoldProject rewrites WXT package.json and index.html title and support
   assert.match(html, /<title>My Cool Panel<\/title>/)
 })
 
-test('scaffoldProject rewrites Plasmo displayName and enforces --force on non-empty dirs', async (t) => {
-  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'cse-test-plasmo-'))
+test('scaffoldProject enforces --force on non-empty dirs, updates displayName if present, and rejects unsupported frameworks', async (t) => {
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'cse-test-force-'))
   t.after(() => fs.rm(tmpRoot, { recursive: true, force: true }))
 
   const targetDir = path.join(tmpRoot, 'alpha-panel')
@@ -194,7 +193,7 @@ test('scaffoldProject rewrites Plasmo displayName and enforces --force on non-em
       path.join(dir, 'package.json'),
       JSON.stringify(
         {
-          name: 'sidepanel-extension-plasmo-template',
+          name: 'sidepanel-extension-wxt-template',
           displayName: 'Sidepanel Template',
           version: '1.0.0'
         },
@@ -208,7 +207,18 @@ test('scaffoldProject rewrites Plasmo displayName and enforces --force on non-em
     () =>
       scaffoldProject({
         target: 'alpha-panel',
-        framework: 'plasmo',
+        framework: 'unknown-fw',
+        cwd: tmpRoot,
+        downloader: mockDownloader
+      }),
+    CLIError
+  )
+
+  await assert.rejects(
+    () =>
+      scaffoldProject({
+        target: 'alpha-panel',
+        framework: 'wxt',
         cwd: tmpRoot,
         downloader: mockDownloader
       }),
@@ -217,7 +227,7 @@ test('scaffoldProject rewrites Plasmo displayName and enforces --force on non-em
 
   const result = await scaffoldProject({
     target: 'alpha-panel',
-    framework: 'plasmo',
+    framework: 'wxt',
     force: true,
     cwd: tmpRoot,
     downloader: mockDownloader

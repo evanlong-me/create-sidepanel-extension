@@ -1,7 +1,7 @@
 {
   "name": "create-sidepanel-extension",
   "version": "0.3.0",
-  "description": "Scaffold a browser sidepanel extension with shadcn/ui — pick WXT or Plasmo as the framework",
+  "description": "Scaffold a browser sidepanel extension with WXT + Tailwind CSS 4 + shadcn/ui",
   "type": "module",
   "bin": {
     "create-sidepanel-extension": "bin/cli.js"
@@ -24,7 +24,7 @@
     "chrome-extension",
     "sidepanel",
     "wxt",
-    "plasmo",
+    "base-ui",
     "tailwindcss",
     "shadcn-ui",
     "template"

@@ -1,13 +1,13 @@
 # Sidepanel Extension Template (Plasmo)
 
-A modern browser extension template with sidepanel support, built with Plasmo + Tailwind CSS 4.0 + shadcn/ui.
+A modern browser extension template with sidepanel support, built with Plasmo + Tailwind CSS 4 + shadcn/ui.
 
 ## Features
 
 - 🖥️ **Sidepanel Interface** - Click extension icon to open browser sidepanel
 - ⚡ **Plasmo Framework** - Batteries-included browser extension framework
 - ⚛️ **React** - Modern UI framework with TypeScript support
-- 🎨 **Tailwind CSS 4.0** - Latest utility-first CSS framework (via `@tailwindcss/postcss`)
+- 🎨 **Tailwind CSS 4** - Latest utility-first CSS framework (via `@tailwindcss/postcss`)
 - 🛠️ **shadcn/ui Ready** - Pre-configured for beautiful, accessible React components
 - 🌙 **Theme Management** - System/Light/Dark theme support
 - 💾 **Local Storage** - Persistent settings with `@plasmohq/storage` (`useStorage` hook)
@@ -19,7 +19,7 @@ A modern browser extension template with sidepanel support, built with Plasmo + 
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20+
 - pnpm (recommended) or npm
 
 ### Installation
@@ -81,16 +81,20 @@ sidepanel-extension-plasmo-template/
 │   ├── index.tsx          # Sidepanel page (Plasmo auto-generates sidepanel.html)
 │   └── App.tsx            # Main React app
 ├── components/            # React components
+│   ├── sidepanel/         # Sidepanel header and tab views
 │   └── ui/                # shadcn/ui components
-├── lib/                   # Utility functions
-│   ├── utils.ts           # Common utilities (cn)
-│   └── config.ts          # Runtime configuration (PLASMO_PUBLIC_* env vars)
+├── lib/                   # Shared modules & utilities
+│   ├── config.ts          # Runtime configuration (PLASMO_PUBLIC_* env vars)
+│   ├── settings.ts        # Typed local storage & defaults
+│   ├── sidepanel.ts       # Sidepanel setup helper
+│   └── utils.ts           # Common utilities (cn)
 ├── hooks/                 # Custom React hooks
-│   ├── use-theme.ts       # Theme management hook
-│   └── use-settings.ts    # Settings storage hook (@plasmohq/storage)
+│   ├── use-mobile.ts      # Responsive breakpoint hook
+│   ├── use-settings.ts    # Settings storage hook (@plasmohq/storage)
+│   └── use-theme.ts       # Theme management hook
 ├── assets/                # Static assets
 │   ├── icon.png           # Extension icon (Plasmo auto-generates all sizes)
-│   └── tailwind.css       # Tailwind CSS 4.0 entry (shadcn/ui theme variables)
+│   └── tailwind.css       # Tailwind CSS 4 entry (shadcn/ui theme variables)
 ├── .env.example           # Example PLASMO_PUBLIC_* environment variables
 ├── components.json        # shadcn/ui configuration
 ├── postcss.config.mjs     # PostCSS config (@tailwindcss/postcss)
@@ -140,7 +144,7 @@ See the [Plasmo docs](https://docs.plasmo.com/framework/workflows/build) for det
 ### Styling
 
 - Edit `assets/tailwind.css` for global styles and theme variables
-- Tailwind CSS 4.0 is wired through PostCSS in `postcss.config.mjs` — no `tailwind.config.js` needed
+- Tailwind CSS 4 is wired through PostCSS in `postcss.config.mjs` — no `tailwind.config.js` needed
 - Modify component aliases in `components.json` (imports use the `~/*` alias, resolved to the project root)
 
 ### Extension Configuration
@@ -151,7 +155,7 @@ See the [Plasmo docs](https://docs.plasmo.com/framework/workflows/build) for det
 
 ### Sidepanel Content
 
-- Edit `sidepanel/App.tsx` for main UI
+- Edit `sidepanel/App.tsx` and `components/sidepanel/` for main UI
 - Add new routes/pages as needed
 - Extend with additional React components
 

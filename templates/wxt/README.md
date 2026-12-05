@@ -1,24 +1,24 @@
 # Sidepanel Extension Template
 
-A modern browser extension template with sidepanel support, built with WXT + Tailwind CSS 4.0 + shadcn/ui.
+A modern browser extension template with sidepanel support, built with WXT + Tailwind CSS 4 + shadcn/ui.
 
 ## Features
 
-- 🖥️ **Sidepanel Interface** - Click extension icon to open browser sidepanel
+- 🖥️ **Sidepanel Interface** - Click extension icon to open browser sidepanel (Chrome/Edge `sidePanel` + Firefox `sidebarAction`)
 - ⚡ **WXT Framework** - Next-generation Web Extension development framework
 - ⚛️ **React** - Modern UI framework with TypeScript support
-- 🎨 **Tailwind CSS 4.0** - Latest utility-first CSS framework
+- 🎨 **Tailwind CSS 4** - Latest utility-first CSS framework
 - 🛠️ **shadcn/ui Ready** - Pre-configured for beautiful, accessible React components
 - 🌙 **Theme Management** - System/Light/Dark theme support
 - 💾 **Local Storage** - Persistent data storage with WXT Storage API
-- ⚙️ **Runtime Configuration** - Built-in runtime config system with type safety
+- ⚙️ **Runtime Configuration** - Built-in runtime config system with type safety (`WXT_*` env vars)
 - 🔧 **TypeScript** - Full type safety and developer experience
 - 🎯 **Modern Development** - Hot reload, modern build tools
 - 🔄 **Always Up-to-Date** - Dependabot keeps the UI stack on the latest versions
 
 ## Demo
 
-![Extension Demo](public/demo.gif)
+![Extension Demo](https://raw.githubusercontent.com/evanlong-me/create-sidepanel-extension/main/docs/demo.gif)
 
 *Watch how the sidepanel extension works: click the extension icon to open the sidepanel interface.*
 
@@ -26,7 +26,7 @@ A modern browser extension template with sidepanel support, built with WXT + Tai
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22+
 - pnpm (recommended) or npm
 
 ### Installation
@@ -90,14 +90,19 @@ sidepanel-extension-wxt-template/
 │       ├── index.html     # HTML template
 │       └── main.tsx       # React entry point
 ├── components/            # React components
+│   ├── sidepanel/         # Sidepanel header and tab views
 │   └── ui/                # shadcn/ui components
-├── lib/                   # Utility functions
-│   └── utils.ts           # Common utilities
+├── lib/                   # Shared modules & utilities
+│   ├── settings.ts        # Typed WXT storage items & defaults
+│   ├── sidepanel.ts       # Cross-browser sidepanel initialization
+│   └── utils.ts           # Common utilities (cn)
 ├── hooks/                 # Custom React hooks
-│   ├── use-theme.ts       # Theme management hook
-│   └── use-settings.ts    # Settings storage hook
-├── assets/                # Static assets
-├── public/                # Public assets (icons, etc.)
+│   ├── use-mobile.ts      # Responsive breakpoint hook
+│   ├── use-settings.ts    # Settings storage hook
+│   └── use-theme.ts       # Theme management hook
+├── assets/                # Static assets (tailwind.css)
+├── public/                # Public assets (icons)
+├── .env.example           # Example WXT_* environment variables
 ├── app.config.ts          # Runtime configuration
 ├── components.json        # shadcn/ui configuration
 ├── wxt.config.ts          # WXT configuration
@@ -156,17 +161,18 @@ pnpm compile
 
 - Edit `assets/tailwind.css` for global styles
 - Modify theme colors in `components.json`
-- Tailwind CSS 4.0 configuration in `wxt.config.ts`
+- Tailwind CSS 4 configuration in `wxt.config.ts`
 
 ### Extension Configuration
 
 - Update manifest permissions in `wxt.config.ts`
 - Modify extension metadata in `package.json`
+- Add `WXT_*` variables in `.env` (see `.env.example`) and read them in `app.config.ts`
 - Change icons in `public/icon/`
 
 ### Sidepanel Content
 
-- Edit `entrypoints/sidepanel/App.tsx` for main UI
+- Edit `entrypoints/sidepanel/App.tsx` and `components/sidepanel/` for main UI
 - Add new routes/pages as needed
 - Extend with additional React components
 

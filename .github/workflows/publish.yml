@@ -15,15 +15,14 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          # npm 12 is engine-incompatible with this Node version; keep the pair in sync
-          node-version: '22.17.0'
+          node-version: '22'
 
       - name: Get version from tag
         id: version
@@ -46,6 +45,9 @@ jobs:
         # No lockfile by design (lockfile=false), so npm ci is not an option
         run: npm install
 
+      - name: Run tests
+        run: npm test
+
       - name: Check if this version is already on npm
         id: npm
         run: |
@@ -63,9 +65,9 @@ jobs:
         run: npm publish --provenance --access public
 
       - name: Setup Node.js for GitHub Packages
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22.17.0'
+          node-version: '22'
           registry-url: 'https://npm.pkg.github.com'
 
       - name: Configure package for GitHub Packages
@@ -102,7 +104,7 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: Release v${{ steps.version.outputs.version }}
@@ -115,6 +117,8 @@ jobs:
 
             ```bash
             npm create sidepanel-extension@latest my-extension
+            # or
+            npx create-sidepanel-extension@latest my-extension
             # or
             pnpm create sidepanel-extension my-extension
             ```

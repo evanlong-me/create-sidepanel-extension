@@ -12,11 +12,23 @@ npx create-sidepanel-extension@latest my-extension
 pnpm create sidepanel-extension my-extension
 ```
 
-The CLI asks which framework to use, or you can pass it directly:
+The CLI asks which framework to use, or you can pass options directly:
 
 ```bash
 pnpm create sidepanel-extension my-extension --framework plasmo
 ```
+
+### CLI Options
+
+| Option | Description |
+| --- | --- |
+| `[name]` | Target directory name (use `.` for the current directory) |
+| `-f, --framework <id>` | Extension framework: `wxt` or `plasmo` |
+| `-t, --template <id>` | Alias for `--framework` |
+| `--ref <ref>` | Git ref (branch, tag, or commit) to download from |
+| `--force` | Overwrite files if the target directory is not empty |
+| `-v, --version` | Show CLI version |
+| `-h, --help` | Show help |
 
 Then:
 
@@ -39,12 +51,16 @@ Every template ships the same product: a sidepanel that opens when you click the
 
 ## Demo
 
-![Extension Demo](templates/wxt/public/demo.gif)
+![Extension Demo](docs/demo.gif)
 
 ## Repository layout
 
 ```
-├── bin/cli.js        # The CLI (published to npm as create-sidepanel-extension)
+├── bin/
+│   └── cli.js        # CLI entrypoint (published to npm as create-sidepanel-extension)
+├── lib/              # Modular CLI helpers (args, frameworks, scaffold)
+├── test/             # Node test suite (node --test)
+├── docs/             # Documentation assets (demo.gif)
 └── templates/
     ├── wxt/          # WXT + shadcn/ui template
     └── plasmo/       # Plasmo + shadcn/ui template
@@ -56,17 +72,20 @@ Templates are downloaded from GitHub at scaffold time (via [giget](https://githu
 
 ```bash
 pnpm install                  # installs the CLI and the WXT template (pnpm workspace)
-pnpm -r build                 # builds the WXT template
+pnpm test                     # runs CLI unit & integration tests
+pnpm compile:wxt              # type-checks the WXT template
+pnpm build:wxt                # builds the WXT template (Chrome)
+pnpm build:wxt:firefox        # builds the WXT template (Firefox)
 
 cd templates/plasmo
-pnpm install && pnpm build    # the Plasmo template is standalone (own pnpm workspace)
+pnpm install && pnpm compile && pnpm build   # the Plasmo template is standalone
 ```
 
-Dependency updates (including the whole UI stack) are handled by Dependabot — see `.github/dependabot.yml`.
+Dependency updates (including the whole UI stack and GitHub Actions) are handled by Dependabot — see `.github/dependabot.yml`.
 
 ## Releasing
 
-Releases are tag-triggered (see `.github/workflows/publish.yml`): bump the version, push the tag, and CI publishes to npm (OIDC trusted publishing) + GitHub Packages and creates the GitHub Release.
+Releases are tag-triggered (see `.github/workflows/publish.yml`): bump the version, push the tag, and CI runs tests, publishes to npm (OIDC trusted publishing) + GitHub Packages, and creates the GitHub Release.
 
 ```bash
 npm version <major|minor|patch>

@@ -37,5 +37,5 @@
   "dependencies": {
     "giget": "^3.3.1"
   },
-  "packageManager": "pnpm@11.20.0"
+  "packageManager": "pnpm@12.31.0"
 }

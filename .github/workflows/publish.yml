@@ -22,7 +22,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26'
 
       - name: Get version from tag
         id: version
@@ -39,7 +39,7 @@ jobs:
           echo "✅ Version verified: $PKG_VERSION"
 
       - name: Upgrade npm (needed for OIDC provenance)
-        run: npm install -g npm@11
+        run: npm install -g npm@latest
 
       - name: Install dependencies
         # No lockfile by design (lockfile=false), so npm ci is not an option
@@ -67,7 +67,7 @@ jobs:
       - name: Setup Node.js for GitHub Packages
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26'
           registry-url: 'https://npm.pkg.github.com'
 
       - name: Configure package for GitHub Packages
